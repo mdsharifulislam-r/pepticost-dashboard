@@ -21,6 +21,7 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import PageHeader from "@/components/common/PageHeader";
 import { useGetPeptidesQuery } from "@/features/peptides/peptidesApi";
+import { useGetSuppliersQuery } from "@/features/supplier/supplierApi";
 import {
   useGetVendorsQuery,
   useDeleteVendorMutation,
@@ -33,10 +34,13 @@ export default function VendorsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState<number>(1);
   const [peptideFilter, setPeptideFilter] = useState<string | undefined>();
+  const [supplierFilter, setSupplierFilter] = useState<string | undefined>();
   const { data: peptides } = useGetPeptidesQuery({});
+  const { data: suppliers } = useGetSuppliersQuery({ page: 1, limit: 100 });
   const { data, isFetching } = useGetVendorsQuery({
     searchTerm: searchTerm || undefined,
     peptide: peptideFilter,
+    supplier: supplierFilter,
     page,
   });
   const [deleteVendor] = useDeleteVendorMutation();
@@ -59,7 +63,7 @@ export default function VendorsPage() {
   const onDelete = async (id: string) => {
     try {
       await deleteVendor(id).unwrap();
-      message.success("Vendor listing deleted");
+      message.success("Product deleted");
     } catch {
       message.error("Could not delete this listing");
     }
@@ -67,7 +71,7 @@ export default function VendorsPage() {
 
   const columns: ColumnsType<Vendor> = [
     {
-      title: "Listing",
+      title: "Supplier",
       dataIndex: "name",
       key: "name",
       render: (name: string, record) => (
@@ -85,8 +89,11 @@ export default function VendorsPage() {
       title: "Peptide",
       dataIndex: "peptide",
       key: "peptide",
-      render: (peptide: Vendor["peptide"]) =>
-        typeof peptide === "string" ? peptide : (peptide?.name ?? "—"),
+      render: (peptide: Vendor["peptide"], record) => {
+        if (peptide && typeof peptide === "object" && peptide.name) return peptide.name;
+        if (record.peptide_str) return record.peptide_str;
+        return "—";
+      },
     },
     {
       title: "Price",
@@ -182,25 +189,47 @@ export default function VendorsPage() {
   return (
     <div>
       <PageHeader
-        title="Vendors"
-        subtitle="Manage vendor pricing listings shown on the site."
+        title="Products"
+        subtitle="Manage peptide prices under each supplier."
         extra={
           <>
             <Select
+              placeholder="Filter by supplier"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              className="w-48!"
+              value={supplierFilter}
+              onChange={(value) => {
+                setSupplierFilter(value);
+                setPage(1);
+              }}
+              options={suppliers?.data.map((supplier) => ({
+                value: supplier._id,
+                label: supplier.name,
+              }))}
+            />
+            <Select
               placeholder="Filter by peptide"
               allowClear
-              className="!w-48"
+              className="w-48!"
               value={peptideFilter}
-              onChange={setPeptideFilter}
+              onChange={(value) => {
+                setPeptideFilter(value);
+                setPage(1);
+              }}
               options={peptides?.data.map((p) => ({
                 value: p._id,
                 label: p.name,
               }))}
             />
             <Input
-              placeholder="Search vendors"
+              placeholder="Search products"
               prefix={<SearchOutlined className="text-slate-400" />}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPage(1);
+              }}
               allowClear
               className="!w-56"
             />
@@ -208,7 +237,7 @@ export default function VendorsPage() {
               Bulk upload
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              Add vendor
+              Add product
             </Button>
           </>
         }
@@ -233,8 +262,13 @@ export default function VendorsPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         editing={editing}
+        defaultSupplierId={supplierFilter}
       />
-      <BulkUploadModal open={bulkOpen} onClose={() => setBulkOpen(false)} />
+      <BulkUploadModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        defaultSupplierId={supplierFilter}
+      />
     </div>
   );
 }

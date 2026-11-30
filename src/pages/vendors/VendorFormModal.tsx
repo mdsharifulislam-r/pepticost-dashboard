@@ -11,6 +11,7 @@ import {
   App as AntApp,
 } from "antd";
 import { useGetPeptidesQuery } from "@/features/peptides/peptidesApi";
+import { useGetSuppliersQuery } from "@/features/supplier/supplierApi";
 import {
   useCreateVendorMutation,
   useUpdateVendorMutation,
@@ -21,26 +22,21 @@ interface VendorFormModalProps {
   open: boolean;
   onClose: () => void;
   editing: Vendor | null;
+  defaultSupplierId?: string;
 }
 
 const qualityOptions = ["Premium", "Standard", "Economy"];
 const statusOptions = ["active", "delete"] as const;
-const paymentMethodOptions = [
-  "Credit/Debit Card",
-  "Paypal",
-  "Stripe",
-  "Bank",
-  "Apple Pay",
-  "Google Pay",
-] as const;
 
 export default function VendorFormModal({
   open,
   onClose,
   editing,
+  defaultSupplierId,
 }: VendorFormModalProps) {
   const [form] = Form.useForm<VendorPayload>();
   const { data: peptides } = useGetPeptidesQuery({});
+  const { data: suppliers } = useGetSuppliersQuery({ page: 1, limit: 100 });
   const [createVendor, { isLoading: creating }] = useCreateVendorMutation();
   const [updateVendor, { isLoading: updating }] = useUpdateVendorMutation();
   const { message } = AntApp.useApp();
@@ -50,11 +46,7 @@ export default function VendorFormModal({
     if (!open) return;
     if (editing) {
       form.setFieldsValue({
-        name: editing.name,
-        is_verified: editing.is_verified,
-        rating: editing.rating,
-        total_reviews: editing.total_reviews,
-        about: editing.about,
+        supplier: editing.supplier,
         price_per_unit: editing.price_per_unit,
         peptide:
           typeof editing.peptide === "string"
@@ -65,36 +57,30 @@ export default function VendorFormModal({
         has_discount: editing.has_discount,
         discount_amount: editing.discount_amount,
         is_stock: editing.is_stock,
-        delivery_cost: editing.delivery_cost,
-        payment_methods: editing.payment_methods ?? [],
         coupon_code: editing.coupon_code,
         website_url: editing.website_url,
-        peptide_amount: editing.peptide_amount,
         status: editing.status,
       });
     } else {
       form.resetFields();
       form.setFieldsValue({
-        is_verified: false,
+        supplier: defaultSupplierId,
         has_discount: false,
         is_stock: true,
         status: "active",
         quality: "Standard",
-        payment_methods: [],
-        rating: 0,
-        total_reviews: 0,
       });
     }
-  }, [open, editing, form]);
+  }, [open, editing, form, defaultSupplierId]);
 
   const onSubmit = async (values: VendorPayload) => {
     try {
       if (editing) {
         await updateVendor({ id: editing._id, body: values }).unwrap();
-        message.success("Vendor updated");
+        message.success("Product updated");
       } else {
         await createVendor(values).unwrap();
-        message.success("Vendor created");
+        message.success("Product created");
       }
       onClose();
     } catch (err) {
@@ -107,7 +93,7 @@ export default function VendorFormModal({
 
   return (
     <Modal
-      title={editing ? "Edit vendor listing" : "Add vendor listing"}
+      title={editing ? "Edit product" : "Add product"}
       open={open}
       onCancel={onClose}
       onOk={() => form.submit()}
@@ -117,26 +103,21 @@ export default function VendorFormModal({
       destroyOnHidden
     >
       <Form form={form} layout="vertical" onFinish={onSubmit} className="mt-4">
-        <Row gutter={16}>
-          <Col span={16}>
-            <Form.Item
-              label="Listing name"
-              name="name"
-              rules={[{ required: true, message: "Please enter a name" }]}
-            >
-              <Input placeholder="e.g. Premium Peptide Package" />
-            </Form.Item>
-          </Col>
-          <Col span={8}>
-            <Form.Item
-              label="Verified vendor"
-              name="is_verified"
-              valuePropName="checked"
-            >
-              <Switch />
-            </Form.Item>
-          </Col>
-        </Row>
+        <Form.Item
+          label="Supplier"
+          name="supplier"
+          rules={[{ required: true, message: "Please select a supplier" }]}
+        >
+          <Select
+            placeholder="Select supplier"
+            showSearch
+            optionFilterProp="label"
+            options={suppliers?.data.map((supplier) => ({
+              value: supplier._id,
+              label: supplier.name,
+            }))}
+          />
+        </Form.Item>
 
         <Row gutter={16}>
           <Col span={12}>
@@ -149,9 +130,9 @@ export default function VendorFormModal({
                 placeholder="Select peptide"
                 showSearch
                 optionFilterProp="label"
-                options={peptides?.data.map((p) => ({
-                  value: p._id,
-                  label: p.name,
+                options={peptides?.data.map((peptide) => ({
+                  value: peptide._id,
+                  label: peptide.name,
                 }))}
               />
             </Form.Item>
@@ -159,7 +140,10 @@ export default function VendorFormModal({
           <Col span={12}>
             <Form.Item label="Quality" name="quality">
               <Select
-                options={qualityOptions.map((q) => ({ value: q, label: q }))}
+                options={qualityOptions.map((quality) => ({
+                  value: quality,
+                  label: quality,
+                }))}
                 allowClear
               />
             </Form.Item>
@@ -186,34 +170,17 @@ export default function VendorFormModal({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item label="Peptide amount (mg)" name="peptide_amount">
-              <InputNumber min={0} className="w-full!" />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Row gutter={16}>
-          <Col span={8}>
             <Form.Item
-              label="Rating"
-              name="rating"
+              label="Status"
+              name="status"
               rules={[{ required: true, message: "Required" }]}
             >
-              <InputNumber min={0} max={5} step={0.1} className="w-full!" />
-            </Form.Item>
-          </Col>
-          <Col span={8}>
-            <Form.Item
-              label="Total reviews"
-              name="total_reviews"
-              rules={[{ required: true, message: "Required" }]}
-            >
-              <InputNumber min={0} className="w-full!" />
-            </Form.Item>
-          </Col>
-          <Col span={8}>
-            <Form.Item label="Delivery cost" name="delivery_cost">
-              <InputNumber min={0} prefix="$" className="w-full!" />
+              <Select
+                options={statusOptions.map((status) => ({
+                  value: status,
+                  label: status,
+                }))}
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -251,53 +218,10 @@ export default function VendorFormModal({
               <Switch />
             </Form.Item>
           </Col>
-          <Col span={8}>
-            <Form.Item
-              label="Status"
-              name="status"
-              rules={[{ required: true, message: "Required" }]}
-            >
-              <Select
-                options={statusOptions.map((s) => ({ value: s, label: s }))}
-              />
-            </Form.Item>
-          </Col>
         </Row>
 
-        <Form.Item
-          label="Payment methods"
-          name="payment_methods"
-          rules={[
-            { required: true, message: "Select at least one payment method" },
-          ]}
-        >
-          <Select
-            mode="multiple"
-            placeholder="Select accepted payment methods"
-            options={paymentMethodOptions.map((method) => ({
-              value: method,
-              label: method,
-            }))}
-          />
-        </Form.Item>
-
-        <Form.Item
-          label="Website URL"
-          name="website_url"
-          rules={[{ required: true, message: "Please enter a website URL" }]}
-        >
-          <Input placeholder="https://example.com" />
-        </Form.Item>
-
-        <Form.Item
-          label="About"
-          name="about"
-          rules={[{ required: true, message: "Please enter a description" }]}
-        >
-          <Input.TextArea
-            rows={3}
-            placeholder="Short description of this listing"
-          />
+        <Form.Item label="Website URL" name="website_url">
+          <Input placeholder="https://example.com/product" />
         </Form.Item>
       </Form>
     </Modal>

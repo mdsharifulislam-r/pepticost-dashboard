@@ -1,0 +1,4 @@
+supplier,peptide,price_per_unit,unit,quality,has_discount,discount_amount,coupon_code,website_url,is_stock
+Peptide Sciences,BPC-157,12.5,10,Premium,yes,15,SAVE15,https://example.com/bpc-157,true
+Peptide Sciences,TB-500,18,5,Standard,no,,,https://example.com/tb-500,true
+Core Peptides,Ipamorelin,9.99,10,Economy,yes,10,PEPTIDE10,https://example.com/ipamorelin,false

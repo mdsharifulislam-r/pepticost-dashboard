@@ -6,6 +6,7 @@ import {
   DashboardOutlined,
   ExperimentOutlined,
   ShopOutlined,
+  TeamOutlined,
   FileTextOutlined,
   QuestionCircleOutlined,
   FileProtectOutlined,
@@ -29,7 +30,8 @@ const { useBreakpoint } = Grid;
 const navItems = [
   { key: "/", icon: <DashboardOutlined />, label: "Dashboard" },
   { key: "/peptides", icon: <ExperimentOutlined />, label: "Peptides" },
-  { key: "/vendors", icon: <ShopOutlined />, label: "Vendors" },
+  { key: "/suppliers", icon: <TeamOutlined />, label: "Suppliers" },
+  { key: "/vendors", icon: <ShopOutlined />, label: "Products" },
   { key: "/blog", icon: <FileTextOutlined />, label: "Blog" },
   { key: "/faq", icon: <QuestionCircleOutlined />, label: "FAQ" },
   { key: "/disclaimer", icon: <FileProtectOutlined />, label: "Disclaimer" },

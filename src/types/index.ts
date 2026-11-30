@@ -104,6 +104,7 @@ export interface Vendor {
   about: string;
   price_per_unit: number;
   peptide: string | Peptide;
+  peptide_str?: string;
   total_price: number;
   unit: number;
   quality?: VendorQuality;
@@ -111,22 +112,19 @@ export interface Vendor {
   discount_amount?: number;
   is_stock?: boolean;
   delivery_cost?: number;
-  payment_methods: VendorPaymentMethod[];
+  payment_methods?: VendorPaymentMethod[];
   coupon_code?: string;
   website_url: string;
   discounted_price?: number;
   peptide_amount?: number;
   status: VendorStatus;
+  supplier?: string;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface VendorPayload {
-  name: string;
-  is_verified: boolean;
-  rating: number;
-  total_reviews: number;
-  about: string;
+  supplier: string;
   price_per_unit: number;
   peptide: string;
   unit: number;
@@ -134,12 +132,34 @@ export interface VendorPayload {
   has_discount?: boolean;
   discount_amount?: number;
   is_stock?: boolean;
-  delivery_cost?: number;
-  payment_methods: VendorPaymentMethod[];
   coupon_code?: string;
-  website_url: string;
-  peptide_amount?: number;
+  website_url?: string;
   status: VendorStatus;
+}
+
+export interface Supplier {
+  _id: string;
+  name: string;
+  is_verified: boolean;
+  rating?: number;
+  total_reviews?: number;
+  about?: string;
+  delivery_cost?: number;
+  payment_methods?: VendorPaymentMethod[];
+  peptide_amount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SupplierPayload {
+  name: string;
+  is_verified?: boolean;
+  rating?: number;
+  total_reviews?: number;
+  about?: string;
+  delivery_cost?: number;
+  payment_methods?: VendorPaymentMethod[];
+  peptide_amount?: number;
 }
 
 // ---------- FAQ ----------

@@ -95,7 +95,7 @@ export default function PeptidesPage() {
     <div>
       <PageHeader
         title="Peptides"
-        subtitle="Manage the peptide catalog used across vendor listings."
+        subtitle="Manage the peptide catalog used across product listings."
         extra={
           <>
             <Input

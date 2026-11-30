@@ -7,6 +7,7 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 import Dashboard from "@/pages/dashboard/Dashboard";
 import PeptidesPage from "@/pages/peptides/PeptidesPage";
 import VendorsPage from "@/pages/vendors/VendorsPage";
+import SuppliersPage from "@/pages/suppliers/SuppliersPage";
 import BlogPage from "@/pages/blog/BlogPage";
 import FaqPage from "@/pages/faq/FaqPage";
 import DisclaimerPage from "@/pages/disclaimer/DisclaimerPage";
@@ -32,6 +33,7 @@ export default function App() {
       >
         <Route path="/" element={<Dashboard />} />
         <Route path="/peptides" element={<PeptidesPage />} />
+        <Route path="/suppliers" element={<SuppliersPage />} />
         <Route path="/vendors" element={<VendorsPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/faq" element={<FaqPage />} />

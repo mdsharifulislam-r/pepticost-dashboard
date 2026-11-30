@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Select, Alert, Button, Spin, Typography } from "antd";
 import {
   Store,
+  Building2,
   MessageSquare,
   BookOpen,
   ClipboardList,
@@ -17,6 +18,7 @@ import {
   useGetAdminStatsQuery,
   useGetApplicationGraphQuery,
 } from "@/features/dashboard/dashboardApi";
+import { useGetSuppliersQuery } from "@/features/supplier/supplierApi";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -83,6 +85,10 @@ export default function Dashboard() {
     error: statsError,
     refetch: refetchStats,
   } = useGetAdminStatsQuery();
+  const { data: suppliersData, isFetching: loadingSuppliers } = useGetSuppliersQuery({
+    page: 1,
+    limit: 1,
+  });
 
   const {
     data: graphData,
@@ -99,12 +105,21 @@ export default function Dashboard() {
   // Stats Configuration
   const statsCards = [
     {
-      title: "Total Vendors",
+      title: "Suppliers",
+      value: suppliersData?.pagination?.total ?? 0,
+      icon: Building2,
+      gradient: "from-indigo-500 to-violet-600",
+      iconBg: "bg-indigo-50 text-indigo-600",
+      description: "Companies behind listings",
+      link: "/suppliers",
+    },
+    {
+      title: "Total Products",
       value: statsData?.data.vendors ?? 0,
       icon: Store,
       gradient: "from-emerald-500 to-teal-600",
       iconBg: "bg-emerald-50 text-emerald-600",
-      description: "Registered suppliers",
+      description: "Pricing listings",
       link: "/vendors",
     },
     {
@@ -173,9 +188,9 @@ export default function Dashboard() {
       )}
 
       {/* Stats Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {loadingStats
-          ? Array.from({ length: 4 }).map((_, idx) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {loadingStats || loadingSuppliers
+          ? Array.from({ length: 5 }).map((_, idx) => (
               <CardSkeleton key={idx} />
             ))
           : statsCards.map((card) => (
@@ -400,7 +415,7 @@ export default function Dashboard() {
             Administrative Quick Guide
           </h4>
           <Text type="secondary" className="text-xs">
-            Use the sidebar to manage peptides, vendor pricing, blog content,
+            Use the sidebar to manage peptides, product pricing, blog content,
             FAQs and the site's legal disclaimers.
           </Text>
         </div>

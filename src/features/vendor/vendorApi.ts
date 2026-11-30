@@ -45,12 +45,23 @@ export const vendorApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Vendor", id: "LIST" }],
     }),
-    bulkUploadVendors: builder.mutation<ApiResponse<unknown>, FormData>({
-      query: (formData) => ({
-        url: "/vendor/bulk-upload",
-        method: "POST",
-        body: formData,
-      }),
+    bulkUploadVendors: builder.mutation<
+      ApiResponse<unknown>,
+      { supplierId?: string; peptideId?: string; file: File }
+    >({
+      query: ({ supplierId, peptideId, file }) => {
+        const formData = new FormData();
+        formData.append("doc", file);
+        if (peptideId) formData.append("peptide", peptideId);
+        return {
+          // Without a supplier, each row's `supplier` column decides (created if new).
+          url: supplierId
+            ? `/supplier/${supplierId}/vendors/bulk-upload`
+            : `/vendor/bulk-upload`,
+          method: "POST",
+          body: formData,
+        };
+      },
       invalidatesTags: [{ type: "Vendor", id: "LIST" }],
     }),
   }),

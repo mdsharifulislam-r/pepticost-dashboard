@@ -44,6 +44,7 @@ export const baseApi = createApi({
   tagTypes: [
     "Peptide",
     "Vendor",
+    "Supplier",
     "Faq",
     "Blog",
     "PeptideInfo",
